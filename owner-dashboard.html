@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سكني — لوحة تحكم المالك</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#fff;--bg:#f9f6ef;--panel:#ffffff;--panel2:#fdfaf3;
+  --gold:#c9a84c;--gold-light:#e8c97a;--gold-dark:#a07828;--gold-pale:#fdf6e3;
+  --dark:#1c1400;--muted:#6b6040;--white:#ffffff;
+  --border:rgba(201,168,76,0.18);
+  --muted-text:rgba(100,80,30,0.6);--sidebar-w:240px;
+  --shadow:0 2px 12px rgba(180,140,30,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:#f5f0e8;color:var(--dark);display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);background:#fff;
+  border-left:1px solid rgba(201,168,76,0.15);
+  box-shadow:2px 0 20px rgba(180,140,30,0.07);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;right:0;bottom:0;
+  z-index:50;
+}
+.sb-logo{
+  padding:1.5rem;
+  border-bottom:1px solid var(--border);
+  font-family:'Tajawal',sans-serif;font-size:1.5rem;font-weight:900;
+  color:var(--gold-dark);text-decoration:none;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.sb-logo span{color:var(--dark);}
+.sb-user{
+  padding:1.2rem 1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0.8rem;
+}
+.sb-avatar{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--gold-dark),var(--gold));
+  border-radius:50%;display:grid;place-items:center;
+  font-weight:700;font-size:0.9rem;color:var(--ink);flex-shrink:0;
+}
+.sb-username{font-size:0.85rem;font-weight:700;color:var(--dark);}
+.sb-role{font-size:0.72rem;color:var(--muted);}
+
+.sb-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+.sb-section{
+  font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold-dark);padding:0.8rem 1.5rem 0.4rem;font-weight:700;
+}
+.sb-link{
+  display:flex;align-items:center;gap:0.8rem;
+  padding:0.7rem 1.5rem;
+  font-size:0.88rem;color:#7a6030;
+  cursor:pointer;transition:all 0.2s;text-decoration:none;
+  border-right:2px solid transparent;
+}
+.sb-link:hover,.sb-link.active{
+  color:var(--gold-dark);background:var(--gold-pale);
+  border-right-color:var(--gold-dark);
+}
+.sb-icon{width:18px;text-align:center;font-size:0.9rem;}
+
+.sb-bottom{
+  padding:1rem 1.5rem;
+  border-top:1px solid var(--border);
+}
+.pkg-badge{
+  background:var(--gold-pale);
+  border:1px solid rgba(201,168,76,0.25);
+  border-radius:10px;
+  padding:0.6rem 1rem;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1rem;
+}
+.pkg-name{font-size:0.82rem;font-weight:700;color:var(--gold-dark);}
+.pkg-exp{font-size:0.7rem;color:var(--muted);}
+.logout-btn{
+  width:100%;background:transparent;border:1px solid rgba(201,168,76,0.2);
+  border-radius:8px;
+  padding:0.6rem;color:var(--muted);font-family:'Cairo',sans-serif;
+  font-size:0.82rem;cursor:pointer;transition:all 0.2s;
+}
+.logout-btn:hover{border-color:var(--rust);color:#f0b0ae;}
+
+/* MAIN */
+.main{
+  margin-right:var(--sidebar-w);
+  flex:1;
+  display:flex;flex-direction:column;
+  min-height:100vh;
+}
+
+.topbar{
+  background:#fff;
+  border-bottom:1px solid rgba(201,168,76,0.15);
+  box-shadow:0 1px 16px rgba(180,140,30,0.06);
+  padding:1rem 2.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:40;
+}
+.page-title{
+  font-family:'Tajawal',sans-serif;
+  font-size:1.3rem;font-weight:900;
+  color:var(--dark);
+}
+.topbar-actions{display:flex;gap:0.8rem;align-items:center;}
+
+.notif-btn{
+  position:relative;
+  background:#fff;border:1px solid rgba(201,168,76,0.2);
+  width:36px;height:36px;display:grid;place-items:center;
+  cursor:pointer;font-size:1rem;
+  transition:border-color 0.2s;
+}
+.notif-btn:hover{border-color:var(--gold-dark);}
+.notif-dot{
+  position:absolute;top:5px;right:5px;
+  width:7px;height:7px;
+  background:#ef4444;border-radius:50%;
+}
+
+.btn-gold{
+  background:var(--gold-dark);color:#fff;
+  border:none;padding:0.6rem 1.3rem;
+  border-radius:20px;
+  box-shadow:0 2px 8px rgba(160,120,40,0.25);
+  font-family:'Cairo',sans-serif;font-size:0.85rem;font-weight:700;
+  cursor:pointer;transition:background 0.2s;
+}
+.btn-gold:hover{background:var(--gold);}
+
+/* CONTENT */
+.content{padding:2.5rem;flex:1;}
+
+/* TABS */
+.page-tabs{
+  display:flex;gap:0;border:1px solid rgba(201,168,76,0.2);
+  border-radius:10px;
+  margin-bottom:2rem;overflow:hidden;
+  display:inline-flex;
+}
+.p-tab{
+  padding:0.7rem 1.5rem;font-size:0.85rem;font-weight:600;
+  color:#7a6030;cursor:pointer;border-left:1px solid rgba(201,168,76,0.15);
+  font-family:'Cairo',sans-serif;transition:all 0.2s;background:transparent;border-top:none;border-bottom:none;border-right:none;
+}
+.p-tab:last-child{border-left:none;}
+.p-tab.active,.p-tab:hover{color:var(--gold-dark);background:var(--gold-pale);}
+
+/* STATS ROW */
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;background:transparent;
+  margin-bottom:2rem;
+}
+.stat-card{
+  background:#fff;border-radius:12px;
+  padding:1.5rem;
+}
+.stat-label{font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;}
+.stat-val{
+  font-family:'Tajawal',sans-serif;font-size:2rem;font-weight:900;
+  color:var(--gold-dark);
+}
+.stat-sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem;}
+
+/* SECTION CARD */
+.section-card{
+  background:#fff;
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:14px;
+  margin-bottom:1.5rem;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.sc-header{
+  padding:1.2rem 1.5rem;
+  border-bottom:1px solid rgba(201,168,76,0.12);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.sc-title{font-weight:700;font-size:1rem;color:var(--dark);}
+.sc-body{padding:1.5rem;}
+
+/* MY LISTINGS TABLE */
+.listings-table{width:100%;border-collapse:collapse;}
+.listings-table th{
+  text-align:right;font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;
+  color:var(--gold-dark);padding:0.7rem 1rem;
+  border-bottom:1px solid rgba(201,168,76,0.12);font-weight:700;
+}
+.listings-table td{
+  padding:0.9rem 1rem;
+  border-bottom:1px solid rgba(201,168,76,0.08);
+  font-size:0.85rem;vertical-align:middle;
+}
+.listings-table tr:last-child td{border-bottom:none;}
+.listings-table tr:hover td{background:rgba(201,168,76,0.04);}
+
+.tbl-title{font-weight:700;font-size:0.9rem;color:var(--dark);}
+.tbl-loc{font-size:0.75rem;color:var(--muted);}
+.tbl-price{color:var(--gold-dark);font-weight:700;font-family:'Tajawal',sans-serif;}
+
+.status-pill{
+  font-size:0.7rem;font-weight:700;padding:0.25rem 0.8rem;letter-spacing:0.5px;
+}
+.pill-active{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;border-radius:20px;}
+.pill-expired{background:rgba(184,76,46,0.2);color:#f0b0ae;border:1px solid rgba(184,76,46,0.3);}
+.pill-pending{background:rgba(138,155,168,0.15);color:#c8d8e4;border:1px solid rgba(138,155,168,0.3);}
+
+.tbl-actions{display:flex;gap:0.5rem;}
+.tbl-btn{
+  padding:0.3rem 0.8rem;font-size:0.75rem;
+  border:1px solid rgba(201,168,76,0.12);
+  background:transparent;color:rgba(250,250,248,0.55);
+  cursor:pointer;font-family:'Cairo',sans-serif;transition:all 0.2s;
+}
+.tbl-btn:hover{border-color:var(--gold);color:var(--gold);}
+.tbl-btn.del:hover{border-color:var(--rust);color:#f0b0ae;}
+
+/* ADD PROPERTY FORM */
+.add-form{display:none;}
+.add-form.show{display:block;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.form-group{margin-bottom:0;}
+.form-group.full{grid-column:1/-1;}
+.f-label{display:block;font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:0.45rem;letter-spacing:0.5px;}
+.f-input,.f-select,.f-textarea{
+  width:100%;background:rgba(255,255,255,0.04);
+  border:1px solid rgba(201,168,76,0.18);
+  padding:0.75rem 1rem;
+  font-family:'Cairo',sans-serif;font-size:0.88rem;color:var(--dark);
+  outline:none;transition:border-color 0.2s;direction:rtl;
+}
+.f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--gold);}
+.f-input::placeholder,.f-textarea::placeholder{color:rgba(100,80,30,0.35);}
+.f-select option {
+    background: #fffdf5;   /* خلفية فاتحة */
+    color: #1a1400;        /* لون خط واضح */
+}
+.f-textarea{resize:vertical;min-height:100px;}
+
+/* IMAGE UPLOAD */
+.img-upload-area{
+  border:2px dashed rgba(201,168,76,0.3);
+  padding:2.5rem;text-align:center;cursor:pointer;
+  transition:all 0.2s;
+  background:rgba(201,168,76,0.02);
+}
+.img-upload-area:hover,.img-upload-area.dragover{
+  border-color:var(--gold);background:rgba(201,168,76,0.06);
+}
+.upload-icon{font-size:2.5rem;margin-bottom:0.8rem;display:block;opacity:0.6;}
+.upload-text{font-size:0.88rem;color:var(--muted);}
+.upload-sub{font-size:0.75rem;color:rgba(100,80,30,0.35);margin-top:0.3rem;}
+
+.img-previews{
+  display:flex;flex-wrap:wrap;gap:0.8rem;margin-top:1rem;
+}
+.img-preview{
+  width:90px;height:80px;
+  background:linear-gradient(135deg,#1a1410,#201808);
+  position:relative;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;overflow:hidden;
+}
+.img-preview img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.img-preview-rm{
+  position:absolute;top:2px;right:2px;
+  background:rgba(184,76,46,0.9);color:#fff;
+  border:none;cursor:pointer;font-size:0.7rem;
+  width:18px;height:18px;display:grid;place-items:center;
+  border-radius:50%;line-height:1;
+}
+
+.form-actions{
+  display:flex;gap:1rem;justify-content:flex-end;
+  margin-top:1.5rem;padding-top:1.5rem;
+  border-top:1px solid var(--border);
+}
+.btn-cancel{
+  background:transparent;border:1px solid rgba(201,168,76,0.15);
+  padding:0.75rem 1.8rem;color:var(--muted);
+  font-family:'Cairo',sans-serif;font-size:0.88rem;cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-cancel:hover{border-color:rgba(250,250,248,0.3);color:var(--dark);}
+
+/* MODAL OVERLAY */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  z-index:200;display:none;place-items:center;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.show{display:grid;}
+.modal-box{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  width:100%;max-width:500px;
+  padding:2.5rem;position:relative;
+  animation:slideUp 0.3s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.modal-close{
+  position:absolute;top:1rem;left:1rem;
+  background:none;border:none;color:var(--muted);
+  font-size:1.2rem;cursor:pointer;
+}
+.modal-title{
+  font-family:'Tajawal',sans-serif;font-size:1.4rem;font-weight:900;margin-bottom:0.4rem;
+}
+.modal-sub{font-size:0.85rem;color:var(--muted);margin-bottom:1.8rem;line-height:1.6;}
+
+/* NOTIFICATIONS PANEL */
+.notif-panel{
+  position:fixed;top:0;left:0;width:360px;height:100vh;
+  background:var(--panel);border-right:1px solid var(--border);
+  z-index:300;transform:translateX(-100%);
+  transition:transform 0.3s;display:flex;flex-direction:column;
+}
+.notif-panel.open{transform:translateX(0);}
+.notif-header{
+  padding:1.5rem;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.notif-list{flex:1;overflow-y:auto;padding:0.5rem 0;}
+.notif-item{
+  padding:1rem 1.5rem;border-bottom:1px solid rgba(201,168,76,0.08);
+  cursor:pointer;transition:background 0.2s;
+}
+.notif-item:hover{background:rgba(201,168,76,0.04);}
+.notif-item.unread{border-right:3px solid var(--gold);}
+.notif-msg{font-size:0.85rem;line-height:1.5;margin-bottom:0.3rem;}
+.notif-time{font-size:0.72rem;color:var(--muted);}
+
+/* PAYMENT SUCCESS */
+.payment-success{
+  text-align:center;padding:2rem 0;
+}
+.success-circle{
+  width:70px;height:70px;
+  background:rgba(74,103,65,0.2);
+  border:2px solid rgba(74,103,65,0.5);
+  border-radius:50%;display:grid;place-items:center;
+  font-size:2rem;margin:0 auto 1.5rem;
+}
+
+/* CHARTS (fake) */
+.mini-chart{
+  display:flex;align-items:flex-end;gap:4px;
+  height:50px;padding-top:0.5rem;
+}
+.bar{
+  flex:1;background:rgba(201,168,76,0.3);
+  border-radius:1px 1px 0 0;
+  min-width:8px;transition:background 0.2s;
+}
+.bar:hover{background:var(--gold);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a class="sb-logo" href="index.html">سكني<span>.</span></a>
+  <div class="sb-user">
+    <div class="sb-avatar">أ</div>
+    <div>
+      <div class="sb-username">أسامة العطار</div>
+      <div class="sb-role">مالك عقار</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">الرئيسية</div>
+    <a class="sb-link active" onclick="setPage('overview')"><span class="sb-icon">📊</span>نظرة عامة</a>
+    <a class="sb-link" onclick="setPage('listings')"><span class="sb-icon">🏠</span>عقاراتي</a>
+    <a class="sb-link" onclick="setPage('add')"><span class="sb-icon">➕</span>إضافة عقار</a>
+    <div class="sb-section">الاشتراك</div>
+    <a class="sb-link" onclick="setPage('subscription')"><span class="sb-icon">💳</span>باقتي</a>
+    <a class="sb-link" onclick="setPage('payments')"><span class="sb-icon">📄</span>المدفوعات</a>
+    <div class="sb-section">أخرى</div>
+    <a class="sb-link" onclick="openNotif()"><span class="sb-icon">🔔</span>الإشعارات</a>
+    <a class="sb-link" href="listings.html"><span class="sb-icon">🔍</span>تصفح المنصة</a>
+    <a class="sb-link"><span class="sb-icon">⚙️</span>الإعدادات</a>
+  </nav>
+  <div class="sb-bottom">
+    <div class="pkg-badge">
+      <div>
+        <div class="pkg-name">Premium ⭐</div>
+        <div class="pkg-exp">تنتهي: 2026/05/30</div>
+      </div>
+      <span style="color:var(--gold);font-size:0.75rem;cursor:pointer;" onclick="setPage('subscription')">تجديد</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'">تسجيل الخروج</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">نظرة عامة</div>
+    <div class="topbar-actions">
+      <div class="notif-btn" onclick="openNotif()">
+        🔔<div class="notif-dot"></div>
+      </div>
+      <button class="btn-gold" onclick="setPage('add')">+ إضافة عقار</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW PAGE -->
+    <div id="page-overview">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">عقاراتي</div>
+          <div class="stat-val">7</div>
+          <div class="stat-sub">3 نشطة، 4 معلقة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">مشاهدات الشهر</div>
+          <div class="stat-val">1,248</div>
+          <div class="stat-sub">↑ 18% عن الشهر الماضي</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">اتصالات واردة</div>
+          <div class="stat-val">43</div>
+          <div class="stat-sub">هذا الشهر</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">باقتي</div>
+          <div class="stat-val" style="font-size:1.2rem;">Premium</div>
+          <div class="stat-sub">تنتهي بعد 12 يوم</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="sc-header">
+          <span class="sc-title">مشاهدات آخر 7 أيام</span>
+        </div>
+        <div class="sc-body">
+          <div class="mini-chart">
+            <div class="bar" style="height:40%" title="السبت"></div>
+            <div class="bar" style="height:65%" title="الأحد"></div>
+            <div class="bar" style="height:50%" title="الاثنين"></div>
+            <div class="bar" style="height:80%" title="الثلاثاء"></div>
+            <div class="bar" style="height:55%" title="الأربعاء"></div>
+            <div class="bar" style="height:90%;background:var(--gold)" title="الخميس"></div>
+            <div class="bar" style="height:70%" title="الجمعة"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);margin-top:0.4rem;">
+            <span>السبت</span><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="sc-header">
+          <span class="sc-title">آخر الإشعارات</span>
+          <span style="font-size:0.8rem;color:var(--gold);cursor:pointer;" onclick="openNotif()">عرض الكل</span>
+        </div>
+        <div class="sc-body" style="padding:0;">
+          <div style="padding:1rem 1.5rem;border-bottom:1px solid rgba(201,168,76,0.08);font-size:0.85rem;">
+            <span style="color:var(--gold);">●</span> مستخدم جديد اتصل بك بشأن شقة المالكي — <span style="color:var(--muted);font-size:0.75rem;">منذ 10 دقائق</span>
+          </div>
+          <div style="padding:1rem 1.5rem;border-bottom:1px solid rgba(201,168,76,0.08);font-size:0.85rem;">
+            <span style="color:var(--gold);">●</span> تجديد اشتراكك قبل انتهائه — <span style="color:var(--muted);font-size:0.75rem;">منذ ساعة</span>
+          </div>
+          <div style="padding:1rem 1.5rem;font-size:0.85rem;color:var(--muted);">
+            تم قبول إعلان "شقة كفرسوسة" — <span style="font-size:0.75rem;">أمس</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY LISTINGS PAGE -->
+    <div id="page-listings" style="display:none;">
+      <div class="section-card">
+        <div class="sc-header">
+          <span class="sc-title">عقاراتي (7)</span>
+          <button class="btn-gold" onclick="setPage('add')">+ إضافة</button>
+        </div>
+        <div class="sc-body" style="padding:0;">
+          <table class="listings-table">
+            <thead>
+              <tr>
+                <th>العقار</th>
+                <th>السعر</th>
+                <th>النوع</th>
+                <th>الحالة</th>
+                <th>المشاهدات</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="tbl-title">شقة فاخرة في المالكي</div><div class="tbl-loc">📍 دمشق — المالكي</div></td>
+                <td><div class="tbl-price">85,000 ل.س</div><div style="font-size:0.72rem;color:var(--muted)">/شهر</div></td>
+                <td><span style="font-size:0.78rem;">للإيجار</span></td>
+                <td><span class="status-pill pill-active">نشط</span></td>
+                <td>342</td>
+                <td><div class="tbl-actions"><button class="tbl-btn" onclick="setPage('add')">تعديل</button><button class="tbl-btn del" onclick="confirmDelete()">حذف</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="tbl-title">سكن طلابي — مزة</div><div class="tbl-loc">📍 دمشق — المزة</div></td>
+                <td><div class="tbl-price">18,000 ل.س</div><div style="font-size:0.72rem;color:var(--muted)">/شهر</div></td>
+                <td><span style="font-size:0.78rem;">مشترك</span></td>
+                <td><span class="status-pill pill-active">نشط</span></td>
+                <td>218</td>
+                <td><div class="tbl-actions"><button class="tbl-btn" onclick="setPage('add')">تعديل</button><button class="tbl-btn del" onclick="confirmDelete()">حذف</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="tbl-title">شقة كفرسوسة 4 غرف</div><div class="tbl-loc">📍 دمشق — كفرسوسة</div></td>
+                <td><div class="tbl-price">25,000,000 ل.س</div><div style="font-size:0.72rem;color:var(--muted)">للبيع</div></td>
+                <td><span style="font-size:0.78rem;">للبيع</span></td>
+                <td><span class="status-pill pill-pending">قيد المراجعة</span></td>
+                <td>89</td>
+                <td><div class="tbl-actions"><button class="tbl-btn" onclick="setPage('add')">تعديل</button><button class="tbl-btn del" onclick="confirmDelete()">حذف</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD PROPERTY PAGE -->
+    <div id="page-add" style="display:none;">
+      <div class="section-card">
+        <div class="sc-header"><span class="sc-title">إضافة عقار جديد</span></div>
+        <div class="sc-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="f-label">نوع العقار</label>
+              <select class="f-select" id="prop-type" onchange="updateTypeFields()">
+                <option value="">اختر النوع</option>
+                <option value="apartment">شقة سكنية</option>
+                <option value="shared">سكن شبابي / مشترك</option>
+                <option value="land">أرض</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="f-label">الحالة</label>
+              <select class="f-select">
+                <option>للإيجار</option>
+                <option>للبيع</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="f-label">المحافظة</label>
+              <select class="f-select">
+                <option>دمشق</option>
+                <option>حلب</option>
+                <option>حمص</option>
+                <option>اللاذقية</option>
+                <option>طرطوس</option>
+                <option>ريف دمشق</option>
+                <option>حماة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="f-label">المنطقة / الحي</label>
+              <input class="f-input" type="text" placeholder="مثال: المالكي، المزة...">
+            </div>
+            <div class="form-group full">
+              <label class="f-label">العنوان التفصيلي</label>
+              <input class="f-input" type="text" placeholder="رقم البناء، الطابق، وصف الموقع...">
+            </div>
+            <div class="form-group">
+              <label class="f-label">السعر (ل.س)</label>
+              <input class="f-input" type="number" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label class="f-label">المساحة (م²)</label>
+              <input class="f-input" type="number" placeholder="0">
+            </div>
+            <div class="form-group" id="rooms-field">
+              <label class="f-label">عدد الغرف</label>
+              <select class="f-select">
+                <option>استوديو</option>
+                <option>1</option><option>2</option><option>3</option><option>4+</option>
+              </select>
+            </div>
+            <div class="form-group" id="gender-field" style="display:none;">
+              <label class="f-label">الجنس المستهدف</label>
+              <select class="f-select">
+                <option>ذكور</option><option>إناث</option><option>مختلط</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="f-label">وصف العقار</label>
+              <textarea class="f-textarea" placeholder="اكتب وصفاً تفصيلياً للعقار، المميزات، القريب منه..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label class="f-label">صور العقار (حتى 20 صورة)</label>
+              <div class="img-upload-area" id="drop-zone"
+                onclick="document.getElementById('img-input').click()"
+                ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFiles(event)">
+                <span class="upload-icon">📸</span>
+                <div class="upload-text">انقر أو اسحب الصور هنا</div>
+                <div class="upload-sub">PNG, JPG حتى 5MB لكل صورة — يمكنك رفع حتى 20 صورة</div>
+              </div>
+              <input type="file" id="img-input" multiple accept="image/*" style="display:none;" onchange="handleImgs(this.files)">
+              <div class="img-previews" id="img-previews"></div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" onclick="setPage('listings')">إلغاء</button>
+            <button class="btn-gold" onclick="submitListing()">نشر العقار</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBSCRIPTION PAGE -->
+    <div id="page-subscription" style="display:none;">
+      <div class="section-card" style="margin-bottom:1.5rem;">
+        <div class="sc-header"><span class="sc-title">باقتي الحالية</span></div>
+        <div class="sc-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;">
+            <div>
+              <div style="font-family:'Tajawal',sans-serif;font-size:1.8rem;font-weight:900;color:var(--gold);">Premium ⭐</div>
+              <div style="color:var(--muted);font-size:0.88rem;margin-top:0.3rem;">تنتهي في: 30 مايو 2026 — يتبقى 12 يوم</div>
+              <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.7rem;">
+                <span style="font-size:0.78rem;background:rgba(201,168,76,0.1);border:1px solid var(--border);padding:0.25rem 0.8rem;color:var(--gold);">✓ عقارات غير محدودة</span>
+                <span style="font-size:0.78rem;background:rgba(201,168,76,0.1);border:1px solid var(--border);padding:0.25rem 0.8rem;color:var(--gold);">✓ 20 صورة</span>
+                <span style="font-size:0.78rem;background:rgba(201,168,76,0.1);border:1px solid var(--border);padding:0.25rem 0.8rem;color:var(--gold);">✓ إعلان مميز</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.8rem;">
+              <button class="btn-gold" onclick="openPayment('premium')">تجديد الآن</button>
+              <button class="btn-cancel" onclick="openPayment('basic')">تغيير للـ Basic</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="section-card" style="margin-bottom:0;">
+          <div class="sc-header"><span class="sc-title">Basic</span></div>
+          <div class="sc-body">
+            <div style="font-family:'Tajawal',sans-serif;font-size:2rem;font-weight:900;color:var(--gold);">5,000 <small style="font-size:0.9rem;color:var(--muted);">ل.س/شهر</small></div>
+            <ul style="list-style:none;margin:1rem 0;font-size:0.85rem;color:var(--muted);display:flex;flex-direction:column;gap:0.5rem;">
+              <li>✓ حتى 3 عقارات</li><li>✓ 5 صور</li><li>✓ ظهور عادي</li>
+            </ul>
+            <button class="btn-cancel" style="width:100%;" onclick="openPayment('basic')">اختر Basic</button>
+          </div>
+        </div>
+        <div class="section-card" style="margin-bottom:0;border-color:rgba(201,168,76,0.4);">
+          <div class="sc-header"><span class="sc-title">Premium ⭐</span></div>
+          <div class="sc-body">
+            <div style="font-family:'Tajawal',sans-serif;font-size:2rem;font-weight:900;color:var(--gold);">12,000 <small style="font-size:0.9rem;color:var(--muted);">ل.س/شهر</small></div>
+            <ul style="list-style:none;margin:1rem 0;font-size:0.85rem;color:var(--muted);display:flex;flex-direction:column;gap:0.5rem;">
+              <li>✓ عقارات غير محدودة</li><li>✓ 20 صورة</li><li>✓ إعلان مميز</li><li>✓ إحصائيات</li>
+            </ul>
+            <button class="btn-gold" style="width:100%;" onclick="openPayment('premium')">اختر Premium</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS PAGE -->
+    <div id="page-payments" style="display:none;">
+      <div class="section-card">
+        <div class="sc-header"><span class="sc-title">سجل المدفوعات</span></div>
+        <div class="sc-body" style="padding:0;">
+          <table class="listings-table">
+            <thead><tr><th>#</th><th>التاريخ</th><th>الباقة</th><th>المبلغ</th><th>طريقة الدفع</th><th>الحالة</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="color:var(--muted);font-size:0.8rem;">#1042</td>
+                <td>2025/04/30</td>
+                <td>Premium</td>
+                <td style="color:var(--gold);font-weight:700;">12,000 ل.س</td>
+                <td>بطاقة ائتمانية</td>
+                <td><span class="status-pill pill-active">ناجح</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted);font-size:0.8rem;">#0981</td>
+                <td>2025/03/30</td>
+                <td>Premium</td>
+                <td style="color:var(--gold);font-weight:700;">12,000 ل.س</td>
+                <td>بطاقة ائتمانية</td>
+                <td><span class="status-pill pill-active">ناجح</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted);font-size:0.8rem;">#0850</td>
+                <td>2025/02/28</td>
+                <td>Basic</td>
+                <td style="color:var(--gold);font-weight:700;">5,000 ل.س</td>
+                <td>دفع إلكتروني</td>
+                <td><span class="status-pill pill-expired">فشل</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-header">
+    <div style="font-family:'Tajawal',sans-serif;font-weight:800;">الإشعارات</div>
+    <button onclick="closeNotif()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;">✕</button>
+  </div>
+  
+</div>
+<div id="notif-backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:299;display:none;" onclick="closeNotif()"></div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closePayment()">✕</button>
+    
+    <div id="payment-step-1">
+      <div class="modal-title">محاكاة الدفع الإلكتروني</div>
+      <div class="modal-sub" id="payment-desc">الاشتراك في باقة Premium — 12,000 ل.س</div>
+      
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label class="f-label">طريقة الدفع</label>
+        <select class="f-select">
+          <option>بطاقة ائتمانية (Visa / Mastercard)</option>
+          <option>دفع إلكتروني محلي</option>
+          <option>محفظة إلكترونية</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:1rem;">
+        <label class="f-label">رقم البطاقة</label>
+        <input class="f-input" type="text" placeholder="1234  5678  9012  3456" maxlength="19" oninput="formatCard(this)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+        <div class="form-group">
+          <label class="f-label">تاريخ الانتهاء</label>
+          <input class="f-input" type="text" placeholder="MM/YY" maxlength="5">
+        </div>
+        <div class="form-group">
+          <label class="f-label">CVV</label>
+          <input class="f-input" type="text" placeholder="***" maxlength="3">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:1.5rem;">
+        <label class="f-label">الاسم على البطاقة</label>
+        <input class="f-input" type="text" placeholder="OSAMA ATTAR">
+      </div>
+      <button class="btn-gold" style="width:100%;" onclick="processPayment()">دفع الآن</button>
+    </div>
+
+    <div id="payment-step-2" style="display:none;">
+      <div class="payment-success">
+        <div class="success-circle">✓</div>
+        <div style="font-family:'Tajawal',sans-serif;font-size:1.5rem;font-weight:900;margin-bottom:0.5rem;">تم الدفع بنجاح!</div>
+        <div style="color:var(--muted);font-size:0.88rem;line-height:1.7;margin-bottom:2rem;">
+          تم تفعيل باقتك بنجاح. يمكنك الآن نشر إعلاناتك فوراً.
+        </div>
+        <button class="btn-gold" onclick="closePayment();setPage('listings')">ابدأ نشر العقارات</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('delete-modal').classList.remove('show')">✕</button>
+    <div class="modal-title" style="color:#f0b0ae;">تأكيد الحذف</div>
+    <div class="modal-sub">هل أنت متأكد من حذف هذا العقار؟ لا يمكن التراجع عن هذا الإجراء.</div>
+    <div style="display:flex;gap:1rem;">
+      <button class="btn-gold" style="background:var(--rust);" onclick="document.getElementById('delete-modal').classList.remove('show')">نعم، احذف</button>
+      <button class="btn-cancel" onclick="document.getElementById('delete-modal').classList.remove('show')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+
+/* ── حماية الصفحة ── */
+API.requireAuth('login.html');
+
+const pages = ['overview','listings','add','subscription','payments'];
+const titles = {
+  overview:'نظرة عامة',
+  listings:'عقاراتي',
+  add:'إضافة عقار',
+  subscription:'باقتي',
+  payments:'المدفوعات'
+};
+
+/* ── تحميل بيانات المستخدم ── */
+(async function initUser() {
+  const { user } = API.getSession();
+
+  if (user) {
+    const initials = (user.name || 'م')
+      .split(' ')
+      .map(w => w[0])
+      .join('')
+      .toUpperCase()
+      .slice(0,2);
+
+    document.querySelector('.sb-avatar').textContent   = initials;
+    document.querySelector('.sb-username').textContent = user.name || 'المالك';
+  }
+
+  // تحميل الاشتراك الحالي
+  const sub = await API.getCurrentSubscription();
+  if (sub.ok && sub.data?.package) {
+    const pkg = sub.data.package;
+    document.querySelector('.pkg-name').textContent = pkg.name;
+    const exp = sub.data.ends_at
+      ? new Date(sub.data.ends_at).toLocaleDateString('ar-SY')
+      : '—';
+    document.querySelector('.pkg-exp').textContent = 'تنتهي: ' + exp;
+  }
+
+  loadPackages();
+  loadMyEstates();
+})();
+
+/* ── Navigation ── */
+function setPage(p) {
+  pages.forEach(pg => {
+    const el = document.getElementById('page-' + pg);
+    if (el) el.style.display = (pg === p ? 'block' : 'none');
+  });
+
+  document.getElementById('page-title').textContent = titles[p] || p;
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+
+  if (p === 'listings') loadMyEstates();
+}
+
+/* ── إشعارات ── */
+function openNotif() {
+  document.getElementById('notif-panel').classList.add('open');
+  document.getElementById('notif-backdrop').style.display = 'block';
+}
+function closeNotif() {
+  document.getElementById('notif-panel').classList.remove('open');
+  document.getElementById('notif-backdrop').style.display = 'none';
+}
+
+/* ── تحميل عقارات المالك ── */
+let myListings = [];
+
+async function loadMyEstates() {
+  const ownerId = API.getSession().user.id;
+
+  const result = await API.getProperties({ owner_id: ownerId });
+
+  if (!result.ok) {
+    alert("خطأ في جلب العقارات");
+    return;
+  }
+
+  myListings = result.data?.data ?? result.data ?? [];
+  renderMyListings(myListings);
+}
+
+/* ── عرض العقارات ── */
+function renderMyListings(list) {
+  const tbody = document.querySelector('#page-listings tbody');
+  const sc    = document.querySelector('#page-listings .sc-title');
+
+  if (sc) sc.textContent = `عقاراتي (${list.length})`;
+
+  if (!list.length) {
+    tbody.innerHTML =
+      `<tr><td colspan="6" style="text-align:center;padding:2.5rem;color:var(--muted)">
+        لا توجد عقارات بعد — أضف أول عقار لك!
+      </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(l => `
+    <tr>
+      <td>
+        <div class="tbl-title">${l.address}</div>
+        <div class="tbl-loc">📍 ${l.city} — ${l.area}</div>
+      </td>
+
+      <td>
+        <div class="tbl-price">${Number(l.price).toLocaleString('ar-SY')} ل.س</div>
+        <div style="font-size:0.72rem;color:var(--muted)">
+          ${l.status === 'for_sale' ? 'للبيع' : 'للإيجار'}
+        </div>
+      </td>
+
+      <td>${l.type}</td>
+
+      <td>
+        <span class="status-pill ${l.status === 'for_sale' ? 'pill-active' : 'pill-pending'}">
+          ${l.status === 'for_sale' ? 'نشط' : 'قيد المراجعة'}
+        </span>
+      </td>
+
+      <td>${l.views_count ?? '—'}</td>
+
+      <td>
+        <div class="tbl-actions">
+          <button class="tbl-btn"     onclick="editProperty(${l.id})">تعديل</button>
+          <button class="tbl-btn del" onclick="confirmDelete(${l.id})">حذف</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ── تعديل عقار ── */
+function editProperty(id) {
+  const prop = myListings.find(l => l.id === id);
+  if (!prop) return;
+
+  setPage('add');
+  document.getElementById('page-add').dataset.editId = id;
+  document.querySelector('#page-add .sc-title').textContent = 'تعديل العقار';
+
+  document.getElementById('prop-type').value = prop.type;
+  document.querySelectorAll('#page-add .f-select')[1].value =
+    prop.status === 'for_sale' ? 'للبيع' : 'للإيجار';
+
+  document.querySelectorAll('#page-add .f-select')[2].value = prop.city;
+  document.querySelectorAll('#page-add .f-input')[0].value  = prop.area;
+  document.querySelectorAll('#page-add .f-input')[1].value  = prop.address;
+  document.querySelectorAll('#page-add .f-input')[2].value  = prop.price;
+  document.querySelectorAll('#page-add .f-input')[3].value  = prop.size ?? '';
+  document.querySelectorAll('#page-add .f-select')[3].value = prop.rooms ?? '';
+  document.querySelector('#page-add .f-textarea').value     = prop.description ?? '';
+
+  if (prop.type === 'shared') {
+    document.getElementById('gender-field').style.display = 'block';
+    document.querySelectorAll('#page-add .f-select')[4].value = prop.gender ?? '';
+  }
+}
+
+/* ── حذف عقار ── */
+let deleteTargetId = null;
+
+function confirmDelete(id) {
+  deleteTargetId = id;
+  document.getElementById('delete-modal').classList.add('show');
+}
+
+document.querySelector('#delete-modal .btn-gold').onclick = async function () {
+  if (!deleteTargetId) return;
+
+  const result = await API.deleteProperty(deleteTargetId);
+  document.getElementById('delete-modal').classList.remove('show');
+
+  if (result.ok) {
+    myListings = myListings.filter(l => l.id !== deleteTargetId);
+    renderMyListings(myListings);
+    deleteTargetId = null;
+  } else {
+    alert(result.error?.message || 'حدث خطأ أثناء الحذف');
+  }
+};
+
+/* ── تحميل الباقات ── */
+async function loadPackages() {
+  const result = await API.getPackages();
+  if (!result.ok) return;
+
+  const pkgs = result.data?.data ?? result.data ?? [];
+  if (!pkgs.length) return;
+
+  const grid = document.querySelector('.packages-grid');
+  if (!grid) return;
+
+  grid.innerHTML = pkgs.map((pkg, i) => `
+    <div class="pkg-card ${i === pkgs.length - 1 ? 'featured' : ''}">
+      ${i === pkgs.length - 1 ? '<div class="pkg-tag">الأكثر شعبية</div>' : ''}
+      <div class="pkg-name">${pkg.name}</div>
+      <div class="pkg-price">${Number(pkg.monthly_price || pkg.price).toLocaleString('ar-SY')} <small>ل.س</small></div>
+      <div class="pkg-duration">شهرياً</div>
+      <ul class="pkg-features">
+        ${(pkg.features || [pkg.description]).map(f => `<li>${f}</li>`).join('')}
+      </ul>
+      <button class="${i === pkgs.length - 1 ? 'btn-primary' : 'btn-outline'}"
+        onclick="openPayment(${pkg.id}, '${pkg.name}', ${pkg.monthly_price || pkg.price})">
+        اشترك الآن
+      </button>
+    </div>
+  `).join('');
+}
+
+/* ── الدفع والاشتراك ── */
+let currentPkgId = null;
+
+function openPayment(pkgId, pkgName, price) {
+  currentPkgId = pkgId;
+  document.getElementById('payment-desc').textContent =
+    `الاشتراك في باقة ${pkgName} — ${Number(price).toLocaleString('ar-SY')} ل.س`;
+
+  document.getElementById('payment-step-1').style.display = 'block';
+  document.getElementById('payment-step-2').style.display = 'none';
+  document.getElementById('payment-modal').classList.add('show');
+}
+
+function closePayment() {
+  document.getElementById('payment-modal').classList.remove('show');
+}
+
+async function processPayment() {
+  if (!currentPkgId) { closePayment(); return; }
+
+  document.getElementById('payment-step-1').style.display = 'none';
+
+  const result = await API.subscribe(currentPkgId);
+
+  document.getElementById('payment-step-2').style.display = 'block';
+
+  if (!result.ok) {
+    document.querySelector('#payment-step-2 .success-circle').textContent = '✕';
+    document.querySelector('#payment-step-2 div[style]').textContent =
+      result.error?.message || 'حدث خطأ';
+  } else {
+    const pkg = result.data?.package;
+    if (pkg) document.querySelector('.pkg-name').textContent = pkg.name;
+  }
+}
+
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+/* ── رفع الصور ── */
+let uploadedFiles    = [];
+let uploadedPreviews = [];
+
+function handleImgs(files) {
+  Array.from(files)
+    .slice(0, 20 - uploadedFiles.length)
+    .forEach(f => {
+      uploadedFiles.push(f);
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadedPreviews.push(e.target.result);
+        renderPreviews();
+      };
+      reader.readAsDataURL(f);
+    });
+}
+
+function renderPreviews() {
+  const container = document.getElementById('img-previews');
+  container.innerHTML =
+    uploadedPreviews.map((src, i) => `
+      <div class="img-preview">
+        <img src="${src}">
+        <button class="img-preview-rm" onclick="removeImg(${i})">×</button>
+      </div>
+    `).join('') +
+    `<div class="img-preview" style="cursor:pointer;border-style:dashed;"
+      onclick="document.getElementById('img-input').click()"><span>➕</span></div>`;
+}
+
+function removeImg(i) {
+  uploadedFiles.splice(i, 1);
+  uploadedPreviews.splice(i, 1);
+  renderPreviews();
+}
+
+function dragOver(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.add('dragover');
+}
+
+function dragLeave(e) {
+  document.getElementById('drop-zone').classList.remove('dragover');
+}
+
+function dropFiles(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('dragover');
+  handleImgs(e.dataTransfer.files);
+}
+
+function updateTypeFields() {
+  const t = document.getElementById('prop-type').value;
+  document.getElementById('gender-field').style.display =
+    (t === 'shared' ? 'block' : 'none');
+}
+
+/* ── إضافة / تعديل عقار ── */
+async function submitListing() {
+  const btn    = event.target;
+  const editId = document.getElementById('page-add').dataset.editId;
+
+  const selects = document.querySelectorAll('#page-add .f-select');
+  const inputs  = document.querySelectorAll('#page-add .f-input');
+
+  const formData = new FormData();
+
+  formData.append('type', document.getElementById('prop-type').value);
+
+  const statusTxt = selects[1]?.value || 'للإيجار';
+  formData.append('status', statusTxt === 'للبيع' ? 'for_sale' : 'for_rent');
+
+  formData.append('city', selects[2]?.value);
+  formData.append('area', inputs[0]?.value);
+  formData.append('address', inputs[1]?.value);
+  formData.append('price', inputs[2]?.value);
+  formData.append('size', inputs[3]?.value);
+  formData.append('rooms', selects[3]?.value);
+  formData.append('description',
+    document.querySelector('#page-add .f-textarea').value
+  );
+
+  if (document.getElementById('gender-field').style.display !== 'none') {
+    formData.append('gender', selects[4]?.value);
+  }
+
+  uploadedFiles.forEach((f, i) => formData.append(`images[${i}]`, f));
+
+  btn.textContent = editId ? 'جاري التعديل...' : 'جاري النشر...';
+  btn.disabled    = true;
+
+  const result = editId
+    ? await API.updateProperty(editId, formData)
+    : await API.addProperty(formData);
+
+  btn.textContent = editId ? 'حفظ التعديلات' : 'نشر العقار';
+  btn.disabled    = false;
+
+  if (!result.ok) {
+    alert(result.error?.message || 'حدث خطأ');
+    return;
+  }
+
+  uploadedFiles    = [];
+  uploadedPreviews = [];
+
+  document.getElementById('page-add').dataset.editId = '';
+  document.querySelector('#page-add .sc-title').textContent =
+    'إضافة عقار جديد';
+
+  setPage('listings');
+}
+
+/* ── تسجيل الخروج ── */
+async function doLogout() {
+  await API.logout();
+  window.location.href = 'login.html';
+}
+document.querySelector('.logout-btn').onclick = doLogout;
+
+</script>
+</body>
+</html>

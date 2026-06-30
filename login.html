@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سكني — تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#b8860b; --gold-mid:#d4a017; --gold-light:#f0c040;
+  --gold-pale:#fdf6e3; --gold-border:#e8c84a;
+  --ink:#1a1400; --text:#2d2200; --muted:#7a6a30;
+  --white:#ffffff; --surface:#fffdf5; --border:rgba(184,134,11,0.18);
+  --error:#dc2626; --success:#16a34a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--white);
+  color:var(--text);
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+}
+
+/* LEFT PANEL */
+.left-panel{
+  background:linear-gradient(145deg, #b8860b 0%, #d4a017 45%, #e8c040 80%, #f0d060 100%);
+  padding:3rem;
+  display:flex; flex-direction:column;
+  position:relative; overflow:hidden;
+}
+.left-panel::before{
+  content:'';
+  position:absolute; inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.2' fill='rgba(255,255,255,0.15)'/%3E%3C/svg%3E");
+}
+.left-panel::after{
+  content:'';
+  position:absolute;
+  bottom:-100px; left:-100px;
+  width:350px; height:350px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  pointer-events:none;
+}
+
+.panel-logo{
+  font-family:'Tajawal',sans-serif;
+  font-size:2rem; font-weight:900;
+  color:var(--white);
+  text-decoration:none;
+  position:relative; z-index:2;
+  text-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+
+.panel-content{
+  flex:1; display:flex; flex-direction:column;
+  justify-content:center; position:relative; z-index:2;
+}
+.panel-title{
+  font-family:'Tajawal',sans-serif;
+  font-size:3rem; font-weight:900;
+  line-height:1.1; margin-bottom:1.5rem;
+  color:var(--white);
+  text-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+
+.panel-desc{
+  font-size:1rem; color:rgba(255,255,255,0.85);
+  line-height:1.9; max-width:380px; margin-bottom:2.5rem;
+}
+
+.features-list{display:flex; flex-direction:column; gap:1rem;}
+.feature-item{
+  display:flex; align-items:center; gap:1rem;
+  font-size:0.9rem; color:rgba(255,255,255,0.9);
+}
+.feature-icon{
+  width:36px; height:36px;
+  background:rgba(255,255,255,0.2);
+  border-radius:8px;
+  display:grid; place-items:center; font-size:1rem; flex-shrink:0;
+  backdrop-filter:blur(4px);
+}
+.panel-bottom{
+  position:relative; z-index:2;
+  font-size:0.78rem; color:rgba(255,255,255,0.5);
+}
+
+/* RIGHT PANEL */
+.right-panel{
+  background:var(--surface);
+  display:flex; align-items:center; justify-content:center;
+  padding:3rem;
+}
+.auth-box{width:100%; max-width:440px;}
+
+.auth-tabs{
+  display:flex;
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  padding:4px;
+  margin-bottom:2.5rem; gap:4px;
+}
+.auth-tab{
+  flex:1; padding:0.75rem;
+  text-align:center; font-size:0.92rem; font-weight:600;
+  color:var(--muted); cursor:pointer;
+  border-radius:7px;
+  transition:all 0.2s;
+  font-family:'Cairo',sans-serif;
+  border:none; background:transparent;
+}
+.auth-tab.active{
+  background:var(--gold);
+  color:var(--white);
+  box-shadow:0 2px 10px rgba(184,134,11,0.3);
+}
+
+.auth-form{display:none;}
+.auth-form.active{display:block;}
+
+.form-title{
+  font-family:'Tajawal',sans-serif;
+  font-size:1.8rem; font-weight:900;
+  color:var(--ink); margin-bottom:0.4rem;
+}
+.form-sub{
+  font-size:0.84rem; color:var(--muted);
+  margin-bottom:2rem; line-height:1.6;
+}
+
+.form-group{margin-bottom:1.2rem;}
+.form-label{
+  display:block; font-size:0.82rem; font-weight:600;
+  color:var(--muted); margin-bottom:0.45rem;
+}
+.form-input{
+  width:100%;
+  background:var(--white);
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  padding:0.85rem 1rem;
+  font-family:'Cairo',sans-serif; font-size:0.92rem;
+  color:var(--text); outline:none;
+  transition:all 0.2s; direction:rtl;
+}
+.form-input:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(184,134,11,0.1);
+}
+.form-input::placeholder{color:rgba(122,106,48,0.4);}
+
+.form-row{display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+
+.role-select-group{
+  display:grid; grid-template-columns:1fr 1fr; gap:0.7rem;
+  margin-top:0.4rem;
+}
+.role-option{
+  border:1.5px solid var(--border);
+  border-radius:10px; padding:0.9rem;
+  text-align:center; cursor:pointer;
+  transition:all 0.2s; background:var(--white);
+}
+.role-option:hover,.role-option.selected{
+  border-color:var(--gold);
+  background:var(--gold-pale);
+  box-shadow:0 2px 12px rgba(184,134,11,0.12);
+}
+.role-icon{font-size:1.5rem; display:block; margin-bottom:0.3rem;}
+.role-label{font-size:0.82rem; font-weight:700; color:var(--ink);}
+.role-desc{font-size:0.7rem; color:var(--muted); margin-top:0.1rem;}
+
+.btn-submit{
+  width:100%;
+  background:var(--gold); color:var(--white);
+  border:none; padding:1rem;
+  font-family:'Cairo',sans-serif; font-size:1rem; font-weight:700;
+  cursor:pointer; border-radius:8px;
+  transition:all 0.2s; margin-top:0.5rem;
+  box-shadow:0 4px 16px rgba(184,134,11,0.25);
+}
+.btn-submit:hover{
+  background:var(--gold-mid);
+  transform:translateY(-2px);
+  box-shadow:0 6px 22px rgba(184,134,11,0.32);
+}
+
+.forgot-link{
+  display:block; text-align:left;
+  font-size:0.82rem; color:var(--gold);
+  text-decoration:none; margin-top:0.4rem;
+}
+.forgot-link:hover{text-decoration:underline;}
+
+.error-msg{
+  background:rgba(220,38,38,0.07);
+  border:1px solid rgba(220,38,38,0.25);
+  color:#dc2626;
+  padding:0.7rem 1rem; font-size:0.83rem;
+  border-radius:8px; margin-bottom:1.2rem; display:none;
+}
+.error-msg.show{display:block;}
+
+.success-msg{
+  background:rgba(22,163,74,0.08);
+  border:1px solid rgba(22,163,74,0.3);
+  color:#16a34a;
+  padding:0.7rem 1rem; font-size:0.83rem;
+  border-radius:8px; margin-bottom:1.2rem; display:none; text-align:center;
+}
+.success-msg.show{display:block;}
+
+.terms-text{
+  font-size:0.78rem; color:var(--muted);
+  text-align:center; margin-top:1.2rem; line-height:1.6;
+}
+.terms-text a{color:var(--gold); text-decoration:none;}
+.terms-text a:hover{text-decoration:underline;}
+
+.pwd-strength{
+  height:3px; background:var(--border);
+  margin-top:0.5rem; border-radius:2px; overflow:hidden;
+}
+.pwd-bar{height:100%; width:0%; transition:width 0.3s,background 0.3s; border-radius:2px;}
+
+@media(max-width:800px){
+  body{grid-template-columns:1fr;}
+  .left-panel{display:none;}
+  .right-panel{padding:2rem 1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <a class="panel-logo" href="index.html">سكني.</a>
+  <div class="panel-content">
+    <h1 class="panel-title">ابحث عن<br>بيتك<br>بثقة</h1>
+    <p class="panel-desc">سجّل حسابك وابدأ رحلتك نحو المسكن المثالي. تواصل مباشر، أسعار شفافة، بلا وسطاء.</p>
+    <div class="features-list">
+      <div class="feature-item">
+        <div class="feature-icon">🔒</div>
+        <span>حساب آمن مع تحقق بالبريد الإلكتروني</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🔍</div>
+        <span>تصفح آلاف العقارات مجاناً</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📞</div>
+        <span>تواصل مباشر مع الملاك بدون وسيط</span>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">⭐</div>
+        <span>تقييمات موثوقة للمناطق</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel-bottom">© 2025 سكني — منصة العقارات السورية</div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" onclick="switchTab('register')">إنشاء حساب</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="login-form">
+      <h2 class="form-title">مرحباً بعودتك</h2>
+      <p class="form-sub">أدخل بياناتك للوصول إلى حسابك</p>
+      <div class="error-msg" id="login-error">البريد الإلكتروني أو كلمة المرور غير صحيحة</div>
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input class="form-input" type="email" placeholder="example@email.com" id="login-email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <input class="form-input" type="password" placeholder="••••••••" id="login-pwd">
+        <a href="#" class="forgot-link">نسيت كلمة المرور؟</a>
+      </div>
+      <button class="btn-submit" onclick="handleLogin()">دخول</button>
+      <p class="terms-text" style="margin-top:1.5rem;">
+        ليس لديك حساب؟ <a href="#" onclick="switchTab('register')">سجّل الآن</a>
+      </p>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="register-form">
+      <h2 class="form-title">إنشاء حساب</h2>
+      <p class="form-sub">أنشئ حسابك مجاناً في ثوانٍ</p>
+      <div class="success-msg" id="reg-success">✓ تم إنشاء الحساب بنجاح!</div>
+      <div class="error-msg" id="reg-error">يرجى ملء جميع الحقول بشكل صحيح</div>
+
+      <div class="form-group">
+        <label class="form-label">نوع الحساب</label>
+  <div class="role-select-group">
+
+    <!-- مستخدم عادي -->
+    <div class="role-option selected" onclick="selectRole(this, 'tenant')">
+        <span class="role-icon">👤</span>
+        <div class="role-label">مستخدم</div>
+        <div class="role-desc">تصفح مجاني</div>
+    </div>
+
+    <!-- مالك عقار -->
+    <div class="role-option" onclick="selectRole(this, 'owner')">
+        <span class="role-icon">🏠</span>
+        <div class="role-label">مالك عقار</div>
+        <div class="role-desc">نشر إعلانات</div>
+    </div>
+
+    <!-- مستثمر -->
+    <div class="role-option" onclick="selectRole(this, 'investor')">
+        <span class="role-icon">💼</span>
+        <div class="role-label">مستثمر</div>
+        <div class="role-desc">استثمار أراضي</div>
+    </div>
+
+</div>
+
+
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الاسم الأول</label>
+          <input class="form-input" type="text" placeholder="محمد" id="reg-fname">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الاسم الأخير</label>
+          <input class="form-input" type="text" placeholder="أحمد" id="reg-lname">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input class="form-input" type="email" placeholder="example@email.com" id="reg-email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">رقم الهاتف</label>
+        <input class="form-input" type="tel" placeholder="09xxxxxxxx" id="reg-phone">
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <input class="form-input" type="password" placeholder="8 أحرف على الأقل" id="reg-pwd" oninput="checkStrength(this.value)">
+        <div class="pwd-strength"><div class="pwd-bar" id="pwd-bar"></div></div>
+      </div>
+
+      <button class="btn-submit" onclick="handleRegister()">إنشاء الحساب</button>
+      <p class="terms-text">
+        بالتسجيل أنت توافق على <a href="#">شروط الاستخدام</a> و<a href="#">سياسة الخصوصية</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+let selectedRole = 'user';
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register'));
+  });
+  document.querySelectorAll('.auth-form').forEach((f,i)=>{
+    f.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register'));
+  });
+}
+function selectRole(el,role){
+  document.querySelectorAll('.role-option').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected'); selectedRole=role;
+}
+function checkStrength(val){
+  const bar=document.getElementById('pwd-bar');
+  let s=0;
+  if(val.length>=8)s++;
+  if(/[A-Z]/.test(val))s++;
+  if(/[0-9]/.test(val))s++;
+  if(/[^A-Za-z0-9]/.test(val))s++;
+  const colors=['#dc2626','#d97706','#b8860b','#16a34a'];
+  bar.style.width=(s*25)+'%';
+  bar.style.background=colors[s-1]||'transparent';
+}
+async function handleLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pwd=document.getElementById('login-pwd').value;
+  const err=document.getElementById('login-error');
+  const btn=document.querySelector('#login-form .btn-submit');
+  if(!email||!pwd){err.textContent='يرجى إدخال البريد وكلمة المرور';err.classList.add('show');return;}
+  err.classList.remove('show');
+  btn.textContent='جاري الدخول...';btn.disabled=true;
+  const result=await API.login(email,pwd);
+  btn.textContent='دخول';btn.disabled=false;
+  if(!result.ok){err.textContent=result.error?.message||'البريد أو كلمة المرور غير صحيحة';err.classList.add('show');return;}
+  API.saveSession(result.data.token,result.data.user||{email});
+  const user=result.data.user;
+  window.location.href=user?.role==='admin'?'admin-dashboard.html':'owner-dashboard.html';
+}
+async function handleRegister() {
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const pwd = document.getElementById('reg-pwd').value;
+
+    const err = document.getElementById('reg-error');
+    const suc = document.getElementById('reg-success');
+    const btn = document.querySelector('#register-form .btn-submit');
+
+    if (!fname || !email || !pwd || pwd.length < 8 || !phone) {
+        err.textContent = 'يرجى ملء جميع الحقول (كلمة المرور 8 أحرف على الأقل)';
+        err.classList.add('show');
+        suc.classList.remove('show');
+        return;
+    }
+
+    err.classList.remove('show');
+    btn.textContent = 'جاري الإنشاء...';
+    btn.disabled = true;
+
+    const name = fname + (lname ? ' ' + lname : '');
+
+    const result = await API.register(name, email, pwd, phone, selectedRole);
+
+    btn.textContent = 'إنشاء الحساب';
+    btn.disabled = false;
+
+    if (!result.ok) {
+        const msg = result.error?.errors
+            ? Object.values(result.error.errors).flat().join(' — ')
+            : (result.error?.message || 'حدث خطأ، يرجى المحاولة مرة أخرى');
+
+        err.textContent = msg;
+        err.classList.add('show');
+        return;
+    }
+
+    API.saveSession(result.data.token, result.data.user || { name, email });
+
+    suc.textContent = '✓ تم إنشاء الحساب بنجاح! جاري التوجيه...';
+    suc.classList.add('show');
+
+    setTimeout(() => {
+        window.location.href = 'owner-dashboard.html';
+    }, 1500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سكني — تصفح العقارات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1400;--bg:#ffffff;--bg2:#fdfaf3;
+  --gold:#c9a84c;--gold-light:#e8c97a;--gold-dark:#a07828;
+  --gold-pale:#fdf6e3;
+  --dark:#1c1400;--muted:#6b6040;--white:#ffffff;
+  --border:rgba(201,168,76,0.2);--panel:#fdfaf3;
+  --shadow:0 2px 16px rgba(180,140,30,0.1);
+  --shadow-lg:0 8px 40px rgba(180,140,30,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;width:100%;z-index:100;
+  background:rgba(255,255,255,0.97);
+  border-bottom:1px solid rgba(201,168,76,0.2);
+  box-shadow:0 1px 20px rgba(180,140,30,0.08);
+  padding:1rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold-dark);text-decoration:none;}
+.logo span{color:var(--gold);}
+.nav-right{display:flex;gap:2rem;align-items:center;}
+.nav-right a{color:#5a4a1a;text-decoration:none;font-size:0.88rem;transition:color 0.2s;}
+.nav-right a:hover{color:var(--gold-dark);}
+.nav-cta{
+  background:var(--gold-dark);color:#fff!important;
+  padding:0.5rem 1.3rem;font-weight:700!important;
+  border-radius:20px;
+  transition:all 0.2s!important;
+  box-shadow:0 2px 8px rgba(160,120,40,0.3);
+}
+.nav-cta:hover{background:var(--gold)!important;transform:translateY(-1px);}
+
+/* LAYOUT */
+.page-layout{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  min-height:100vh;
+  padding-top:62px;
+}
+
+/* SIDEBAR */
+.sidebar{
+  background:#fdfaf3;
+  border-left:1px solid rgba(201,168,76,0.15);
+  padding:2rem 1.5rem;
+  position:sticky;top:62px;height:calc(100vh - 62px);
+  overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-track{background:transparent;}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.3);border-radius:2px;}
+
+.filter-section{margin-bottom:2rem;}
+.filter-title{
+  font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold-dark);font-weight:700;margin-bottom:1rem;
+}
+
+.filter-tags{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.tag{
+  padding:0.4rem 0.9rem;
+  border:1px solid rgba(201,168,76,0.2);
+  font-size:0.78rem;
+  cursor:pointer;
+  border-radius:20px;
+  color:var(--muted);
+  background:#fff;
+  transition:all 0.2s;
+  font-family:'Cairo',sans-serif;
+}
+.tag:hover,.tag.active{
+  border-color:var(--gold-dark);color:var(--gold-dark);
+  background:var(--gold-pale);
+}
+
+.price-range{margin-top:0.8rem;}
+.price-inputs{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;}
+.price-input{
+  background:#fff;
+  border:1.5px solid rgba(201,168,76,0.2);
+  border-radius:8px;
+  padding:0.6rem 0.8rem;
+  font-family:'Cairo',sans-serif;
+  font-size:0.8rem;color:var(--dark);
+  outline:none;
+  transition:all 0.2s;
+  direction:rtl;
+}
+.price-input:focus{border-color:var(--gold-dark);box-shadow:0 0 0 2px rgba(201,168,76,0.1);}
+.price-input::placeholder{color:#c0a860;}
+
+.filter-slider{
+  width:100%;margin-top:0.8rem;
+appearance: none;
+-webkit-appearance: none;
+  height:2px;background:rgba(201,168,76,0.2);outline:none;
+}
+.filter-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;
+  background:var(--gold);cursor:pointer;border-radius:50%;
+}
+
+.apply-btn{
+  width:100%;background:var(--gold-dark);color:#fff;
+  border:none;padding:0.75rem;
+  border-radius:50px;
+  box-shadow:0 4px 14px rgba(160,120,40,0.3);
+  font-family:'Cairo',sans-serif;font-size:0.88rem;font-weight:700;
+  cursor:pointer;margin-top:1.5rem;transition:background 0.2s;
+}
+.apply-btn:hover{background:var(--gold);}
+
+/* MAIN */
+.main-content{padding:2rem 2.5rem;}
+
+.listings-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:2rem;
+}
+.results-count{
+  font-size:0.88rem;color:var(--muted);
+}
+.results-count strong{color:var(--white);font-weight:700;}
+
+.sort-select{
+  background:#fff;border:1.5px solid var(--border);
+  border-radius:8px;
+  padding:0.5rem 1rem;
+  font-family:'Cairo',sans-serif;font-size:0.85rem;
+  color:var(--dark);cursor:pointer;outline:none;direction:rtl;
+}
+
+/* SEARCH BAR */
+.search-wrap{
+  display:flex;gap:0;
+  border:1.5px solid rgba(201,168,76,0.25);
+  border-radius:50px;
+  margin-bottom:1.5rem;
+  background:#fff;
+  box-shadow:0 2px 16px rgba(180,140,30,0.08);
+}
+.search-input{
+  flex:1;background:transparent;border:none;outline:none;
+  padding:0.8rem 1.2rem;
+  font-family:'Cairo',sans-serif;font-size:0.92rem;color:var(--dark);direction:rtl;
+}
+.search-input::placeholder{color:#c0a860;}
+.search-btn{
+  background:var(--gold-dark);border:none;
+  padding:0 1.5rem;
+  margin:5px;
+  border-radius:50px;
+  font-family:'Cairo',sans-serif;font-size:0.88rem;font-weight:700;
+  color:#fff;cursor:pointer;
+  transition:all 0.2s;
+}
+.search-btn:hover{background:var(--gold);}
+
+/* ACTIVE FILTERS */
+.active-filters{
+  display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center;
+}
+.active-tag{
+  background:var(--gold-pale);
+  border:1px solid rgba(201,168,76,0.3);
+  color:var(--gold-dark);
+  border-radius:20px;
+  font-size:0.78rem;
+  padding:0.3rem 0.8rem;
+  display:flex;align-items:center;gap:0.4rem;
+}
+.active-tag button{
+  background:none;border:none;color:var(--gold);cursor:pointer;font-size:0.9rem;
+  line-height:1;padding:0;
+}
+
+/* GRID */
+.listings-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+  gap:1px;
+  background:rgba(201,168,76,0.08);
+}
+
+.card{
+  background:#fff;
+  border-radius:16px;
+  border:1px solid rgba(201,168,76,0.15);
+  box-shadow:0 2px 12px rgba(180,140,30,0.08);
+  overflow:hidden;
+  cursor:pointer;
+  transition:all 0.3s;
+  text-decoration:none;
+  color:inherit;
+  display:block;
+  position:relative;
+}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(180,140,30,0.14);}
+
+.card-img{
+  height:200px;
+  position:relative;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.card-img-placeholder{font-size:2.5rem;opacity:0.12;}
+
+/* gradient overlays per type */
+.img-shared{background:linear-gradient(135deg,#d4f5e8,#b0e8d0);}
+.img-rent{background:linear-gradient(135deg,#e0eeff,#c8dcf8);}
+.img-sell{background:linear-gradient(135deg,#fdf0d0,#f5e0a8);}
+
+.type-badge{
+  position:absolute;top:0.8rem;right:0.8rem;
+  background:var(--gold-dark);
+  color:#fff;
+  font-size:0.68rem;font-weight:700;
+  padding:0.25rem 0.7rem;letter-spacing:1px;
+}
+.status-badge{
+  position:absolute;top:0.8rem;left:0.8rem;
+  font-size:0.68rem;font-weight:700;
+  padding:0.25rem 0.7rem;
+}
+.s-rent{background:#d1fae5;color:#065f46;border-radius:20px;}
+.s-sell{background:#fef3c7;color:#92400e;border-radius:20px;}
+.s-shared{background:#e0f2fe;color:#0c4a6e;border-radius:20px;}
+
+.card-images-count{
+  position:absolute;bottom:0.7rem;left:0.7rem;
+  background:rgba(0,0,0,0.7);
+  font-size:0.72rem;color:rgba(250,250,248,0.7);
+  padding:0.2rem 0.6rem;
+  display:flex;align-items:center;gap:0.3rem;
+}
+
+.card-body{padding:1.3rem;}
+.card-title{
+  font-family:'Tajawal',sans-serif;
+  font-size:1.05rem;font-weight:800;
+  margin-bottom:0.3rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--dark);
+}
+.card-loc{
+  font-size:0.8rem;color:var(--muted);
+  margin-bottom:0.8rem;
+  display:flex;align-items:center;gap:0.3rem;
+}
+.card-price{
+  font-family:'Tajawal',sans-serif;
+  font-size:1.3rem;font-weight:900;
+  color:var(--gold-dark);
+}
+.card-price small{font-size:0.78rem;font-weight:400;color:var(--muted);}
+
+.card-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:0.9rem;
+  padding-top:0.9rem;
+  border-top:1px solid rgba(201,168,76,0.1);
+  font-size:0.78rem;color:var(--muted);
+}
+.card-meta{display:flex;gap:0.9rem;}
+.card-date{font-size:0.72rem;}
+
+/* PAGINATION */
+.pagination{
+  display:flex;justify-content:center;gap:0.5rem;
+  margin-top:3rem;padding-top:2rem;
+  border-top:1px solid rgba(201,168,76,0.1);
+}
+.page-btn{
+  width:38px;height:38px;
+  display:grid;place-items:center;
+  border:1.5px solid rgba(201,168,76,0.2);
+  border-radius:8px;
+  background:#fff;
+  color:var(--muted);
+  cursor:pointer;font-family:'Cairo',sans-serif;
+  font-size:0.85rem;transition:all 0.2s;
+}
+.page-btn:hover,.page-btn.active{
+  border-color:var(--gold-dark);color:#fff;background:var(--gold-dark);
+}
+
+/* EMPTY STATE */
+.empty-state{
+  grid-column:1/-1;
+  text-align:center;padding:5rem 2rem;
+  color:var(--muted);
+}
+.empty-icon{font-size:3rem;margin-bottom:1rem;display:block;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">سكني<span>.</span></a>
+  <div class="nav-right">
+    <a href="index.html">الرئيسية</a>
+    <a href="#">المناطق</a>
+    <a href="login.html">دخول</a>
+    <a href="login.html" class="nav-cta">أضف عقارك</a>
+  </div>
+</nav>
+
+<div class="page-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-section">
+      <div class="filter-title">نوع العقار</div>
+      <div class="filter-tags">
+        <span class="tag active" onclick="toggleTag(this)">الكل</span>
+        <span class="tag" onclick="toggleTag(this)">سكن شبابي</span>
+        <span class="tag" onclick="toggleTag(this)">شقق إيجار</span>
+        <span class="tag" onclick="toggleTag(this)">للبيع</span>
+        <span class="tag" onclick="toggleTag(this)">أراضي</span>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">المحافظة</div>
+      <div class="filter-tags">
+        <span class="tag active" onclick="toggleTag(this)">الكل</span>
+        <span class="tag" onclick="toggleTag(this)">دمشق</span>
+        <span class="tag" onclick="toggleTag(this)">حلب</span>
+        <span class="tag" onclick="toggleTag(this)">حمص</span>
+        <span class="tag" onclick="toggleTag(this)">اللاذقية</span>
+        <span class="tag" onclick="toggleTag(this)">طرطوس</span>
+        <span class="tag" onclick="toggleTag(this)">ريف دمشق</span>
+        <span class="tag" onclick="toggleTag(this)">حماة</span>
+        <span class="tag" onclick="toggleTag(this)">إدلب</span>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">للسكن الشبابي</div>
+      <div class="filter-tags">
+        <span class="tag" onclick="toggleTag(this)">ذكور</span>
+        <span class="tag" onclick="toggleTag(this)">إناث</span>
+        <span class="tag" onclick="toggleTag(this)">مختلط</span>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">نطاق السعر (ل.س)</div>
+      <div class="price-range">
+        <div class="price-inputs">
+          <input class="price-input" type="number" placeholder="الحد الأدنى" id="min-price">
+          <input class="price-input" type="number" placeholder="الحد الأعلى" id="max-price">
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">عدد الغرف</div>
+      <div class="filter-tags">
+        <span class="tag" onclick="toggleTag(this)">استوديو</span>
+        <span class="tag" onclick="toggleTag(this)">1</span>
+        <span class="tag" onclick="toggleTag(this)">2</span>
+        <span class="tag" onclick="toggleTag(this)">3</span>
+        <span class="tag" onclick="toggleTag(this)">4+</span>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-title">المميزات</div>
+      <div class="filter-tags">
+        <span class="tag" onclick="toggleTag(this)">واي-فاي</span>
+        <span class="tag" onclick="toggleTag(this)">مصعد</span>
+        <span class="tag" onclick="toggleTag(this)">موقف سيارات</span>
+        <span class="tag" onclick="toggleTag(this)">تدفئة</span>
+        <span class="tag" onclick="toggleTag(this)">تكييف</span>
+      </div>
+    </div>
+
+    <button class="apply-btn" onclick="applyFilters()">تطبيق الفلاتر</button>
+    <button class="apply-btn" style="background:transparent;color:rgba(250,250,248,0.4);border:1px solid rgba(250,250,248,0.1);margin-top:0.5rem;" onclick="resetFilters()">مسح الكل</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="ابحث بالمنطقة أو اسم الحي..." id="search-input">
+      <button class="search-btn" onclick="doSearch()">🔍 بحث</button>
+    </div>
+
+    <div class="active-filters" id="active-filters">
+      <span style="font-size:0.78rem;color:rgba(250,250,248,0.35);">الفلاتر النشطة:</span>
+      <div class="active-tag">دمشق <button onclick="removeFilter(this)">×</button></div>
+      <div class="active-tag">للإيجار <button onclick="removeFilter(this)">×</button></div>
+    </div>
+
+    <div class="listings-header">
+      <div class="results-count"><strong id="count">24</strong> نتيجة</div>
+      <select class="sort-select" onchange="sortListings(this.value)">
+        <option value="newest">الأحدث أولاً</option>
+        <option value="price-asc">السعر: الأقل أولاً</option>
+        <option value="price-desc">السعر: الأعلى أولاً</option>
+        <option value="rating">الأعلى تقييماً</option>
+      </select>
+    </div>
+
+    <div class="listings-grid" id="grid">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="pagination" id="pagination">
+      <button class="page-btn">‹</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <button class="page-btn">4</button>
+      <button class="page-btn">›</button>
+    </div>
+  </main>
+</div>
+
+<script src="api.js"></script>
+<script>
+
+/* -------------------------
+   Helpers
+------------------------- */
+
+function mapType(type) {
+    const m = {
+        apartment: "شقة",
+        land: "أرض",
+        shared: "سكن شبابي"
+    };
+    return m[type] || "عقار";
+}
+
+function mapImgClass(type) {
+    if (type === "shared") return "img-shared";
+    if (type === "land") return "img-sell";
+    return "img-rent";
+}
+
+function relativeDate(dateStr) {
+    if (!dateStr) return "";
+    const diff = Math.floor((Date.now() - new Date(dateStr)) / 60000);
+    if (diff < 1) return "الآن";
+    if (diff < 60) return `منذ ${diff} دقيقة`;
+    if (diff < 1440) return `منذ ${Math.floor(diff / 60)} ساعة`;
+    return `منذ ${Math.floor(diff / 1440)} يوم`;
+}
+
+/* -------------------------
+   Render Card
+------------------------- */
+
+function renderCard(item) {
+
+    const imgSrc = item.images?.length
+        ? `http://127.0.0.1:8000/storage/${item.images[0].image_path}`
+        : null;
+
+    return `
+    <a class="card" href="#">
+        <div class="card-img ${mapImgClass(item.type)}"
+             style="${imgSrc ? `background-image:url('${imgSrc}');background-size:cover;background-position:center` : ''}">
+             
+            ${!imgSrc ? `<div class="card-img-placeholder">🏠</div>` : ""}
+            
+            <div class="type-badge">${mapType(item.type)}</div>
+            <div class="status-badge S-rent">${item.status === "for_rent" ? "للإيجار" : "للبيع"}</div>
+
+            ${item.images?.length ? `<div class="card-images-count">📷 ${item.images.length}</div>` : ""}
+        </div>
+
+        <div class="card-body">
+            <div class="card-title">${item.address || "بدون عنوان"}</div>
+            <div class="card-loc">${item.city || ""} ${item.area ? " - " + item.area : ""}</div>
+
+            <div class="card-price">
+                ${Number(item.price).toLocaleString("ar-SY")}
+                <small>ل.س</small>
+            </div>
+
+            <div class="card-footer">
+                <span class="card-date">${relativeDate(item.created_at)}</span>
+            </div>
+        </div>
+    </a>`;
+}
+
+/* -------------------------
+   Render Grid
+------------------------- */
+
+function renderGrid(data) {
+    const grid = document.getElementById("grid");
+
+    if (!data || !data.length) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <span class="empty-icon">😕</span>
+                <p>لا توجد نتائج مطابقة</p>
+            </div>`;
+        document.getElementById("count").textContent = "0";
+        return;
+    }
+
+    grid.innerHTML = data.map(renderCard).join("");
+    document.getElementById("count").textContent = data.length;
+}
+function normalize(item) {
+    return {
+        id: item.id,
+        title: item.address ?? "بدون عنوان",
+        type: item.type, 
+        city: item.city,
+        area: item.area,
+        price: Number(item.price),
+        listing_type: item.status === "for_sale" ? "للبيع" : "للإيجار",
+        images: item.images?.map(img => ({
+            url: BASE_URL.replace("/api", "") + "/storage/" + img.image_path
+        })) ?? [],
+        images_count: item.images?.length ?? 0,
+        created_at: item.created_at,
+
+        // قيم غير موجودة في Laravel → نضعها null
+        rooms: item.rooms ?? null,
+        baths: item.baths ?? null,
+        size: item.size ?? null,
+        gender: item.gender ?? null
+    };
+}
+
+
+/* -------------------------
+   Load Listings from API
+------------------------- */
+
+let allListings = [];
+
+async function loadListings(params = {}) {
+    showLoading();
+
+    const result = await API.getProperties(params);
+
+    if (!result.ok) {
+        document.getElementById('grid').innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1">
+                <span class="empty-icon">⚠</span>
+                <p>تعذّر الاتصال بالخادم</p>
+            </div>`;
+        return;
+    }
+
+    const raw = result.data?.data ?? result.data ?? [];
+
+    allListings = raw.map(normalize);
+
+    renderGrid(allListings);
+}
+
+/* -------------------------
+   Search
+------------------------- */
+
+function doSearch() {
+    const q = document.getElementById("search-input").value.trim().toLowerCase();
+
+    const filtered = allListings.filter(item =>
+        (item.address || "").toLowerCase().includes(q) ||
+        (item.city || "").toLowerCase().includes(q) ||
+        (item.area || "").toLowerCase().includes(q)
+    );
+
+    renderGrid(filtered);
+}
+
+/* -------------------------
+   Filters
+------------------------- */
+
+function applyFilters() {
+    const params = {};
+    const minP = document.getElementById("min-price").value;
+    const maxP = document.getElementById("max-price").value;
+
+    if (minP) params.min_price = minP;
+    if (maxP) params.max_price = maxP;
+
+    loadListings(params);
+}
+
+function resetFilters() {
+    document.querySelectorAll(".tag").forEach(t => t.classList.remove("active"));
+    document.getElementById("min-price").value = "";
+    document.getElementById("max-price").value = "";
+    loadListings();
+}
+
+/* -------------------------
+   Init
+------------------------- */
+
+loadListings();
+
+</script>
+</body>
+</html>
